@@ -1,0 +1,58 @@
+---
+title: "Environment variables"
+description: "Reference for all environment variables used by the XhessMaster frontend and backend server."
+---
+
+XhessMaster uses environment variables to keep credentials out of source control. The frontend reads variables prefixed with `VITE_` at build time. The server reads its own variables at runtime.
+
+## Frontend variables (`.env`)
+
+Create a `.env` file in the project root. All `VITE_` variables are read by Vite and bundled into the client build.
+
+<Warning>
+  Never commit your `.env` file to version control. It is already listed in `.gitignore`.
+</Warning>
+
+| Variable | Required | Description |
+|---|---|---|
+| `VITE_FIREBASE_API_KEY` | Yes | Firebase project API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Yes | Firebase Auth domain (e.g. `your-project.firebaseapp.com`) |
+| `VITE_FIREBASE_PROJECT_ID` | Yes | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Yes | Firebase Storage bucket (e.g. `your-project.appspot.com`) |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Firebase Cloud Messaging sender ID |
+| `VITE_FIREBASE_APP_ID` | Yes | Firebase app ID |
+| `VITE_SOCKET_URL` | Yes | Full URL of the Socket.IO server (e.g. `http://localhost:3001`) |
+
+### Example `.env` file
+
+```env .env
+VITE_FIREBASE_API_KEY=your-api-key
+VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+VITE_FIREBASE_APP_ID=your-app-id
+VITE_SOCKET_URL=http://localhost:3001
+```
+
+You can find all Firebase values in the Firebase console under **Project settings → Your apps**. See [Firebase setup](/setup/firebase) for details.
+
+## Server variables
+
+The Socket.IO server in `server/` reads these variables from the process environment at startup. You can set them in a `.env` file inside the `server/` directory, or provide them through your hosting platform.
+
+| Variable | Default | Description |
+|---|---|---|
+| `CORS_ORIGIN` | `*` | Allowed origin(s) for CORS. Set to your frontend URL in production (e.g. `https://your-app.vercel.app`) |
+| `PORT` | `3001` | Port the server listens on |
+
+### Example server environment
+
+```env server/.env
+CORS_ORIGIN=https://your-app.vercel.app
+PORT=3001
+```
+
+<Tip>
+  In production, set `CORS_ORIGIN` to your exact Vercel deployment URL instead of `*` to prevent other sites from connecting to your Socket.IO server.
+</Tip>

@@ -1,0 +1,84 @@
+---
+title: "Installation"
+description: "Install XhessMaster's frontend and backend dependencies and run the development servers."
+---
+
+## Prerequisites
+
+- **Node.js 18 or later** — Download from [nodejs.org](https://nodejs.org)
+- **npm** — Included with Node.js
+
+Verify your versions before continuing:
+
+```bash
+node --version
+npm --version
+```
+
+## Clone the repository
+
+```bash
+git clone https://github.com/AYG45/Xhess_Master.git
+cd Xhess_Master
+```
+
+## Install dependencies
+
+XhessMaster has two independent `package.json` files: one for the React frontend and one for the Socket.IO server. Install both.
+
+<Steps>
+  <Step title="Install frontend dependencies">
+    Run this from the project root:
+
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Install server dependencies">
+    ```bash
+    cd server && npm install
+    ```
+  </Step>
+</Steps>
+
+## Run the development servers
+
+You need two terminals running simultaneously.
+
+<CodeGroup>
+
+```bash Terminal 1 — frontend
+npm run dev
+```
+
+```bash Terminal 2 — server
+cd server
+npm start
+```
+
+</CodeGroup>
+
+The Vite frontend is available at `http://localhost:5173`. The Socket.IO server listens on port `3001`.
+
+## Available scripts
+
+### Frontend (project root)
+
+| Script | Command | Description |
+|---|---|---|
+| Development server | `npm run dev` | Starts Vite with hot module replacement |
+| Production build | `npm run build` | Type-checks with `tsc` then builds with Vite |
+| Lint | `npm run lint` | Runs ESLint across the project |
+| Preview build | `npm run preview` | Serves the production build locally |
+
+### Server (`server/` directory)
+
+| Script | Command | Description |
+|---|---|---|
+| Start | `npm start` | Runs `node server.js` |
+| Development | `npm run dev` | Runs server with nodemon (auto-restart on file changes) |
+
+<Note>
+  The Vite dev server sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` headers, which are required for Stockfish's WebAssembly module to run in the browser.
+</Note>

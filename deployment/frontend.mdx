@@ -1,0 +1,71 @@
+---
+title: "Deploy to Vercel"
+description: "Deploy the XhessMaster React frontend to Vercel."
+---
+
+Vercel is the recommended platform for the XhessMaster frontend. The repository includes a `vercel.json` that configures SPA routing rewrites and the `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` headers required by Stockfish's WebAssembly module.
+
+## Prerequisites
+
+- The XhessMaster repository pushed to a GitHub account
+- A deployed Socket.IO server URL (see [Deploy the Socket.IO server](/deployment/backend))
+- A Vercel account at [vercel.com](https://vercel.com)
+
+## Deploy steps
+
+<Steps>
+  <Step title="Push your code to GitHub">
+    Make sure your latest code, including the `.env.example` file (not `.env`), is committed and pushed to GitHub.
+
+    ```bash
+    git add .
+    git commit -m "ready for deployment"
+    git push
+    ```
+  </Step>
+
+  <Step title="Import the project to Vercel">
+    1. Log in to [vercel.com](https://vercel.com) and click **Add New → Project**.
+    2. Select the XhessMaster repository from your GitHub account.
+    3. Vercel will auto-detect the Vite framework preset. Leave the default build settings:
+       - **Build command**: `npm run build`
+       - **Output directory**: `dist`
+  </Step>
+
+  <Step title="Add environment variables">
+    Before clicking **Deploy**, expand the **Environment Variables** section and add all seven frontend variables:
+
+    | Variable | Value |
+    |---|---|
+    | `VITE_FIREBASE_API_KEY` | Your Firebase API key |
+    | `VITE_FIREBASE_AUTH_DOMAIN` | `your-project.firebaseapp.com` |
+    | `VITE_FIREBASE_PROJECT_ID` | Your Firebase project ID |
+    | `VITE_FIREBASE_STORAGE_BUCKET` | `your-project.appspot.com` |
+    | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Your Firebase sender ID |
+    | `VITE_FIREBASE_APP_ID` | Your Firebase app ID |
+    | `VITE_SOCKET_URL` | The URL of your deployed Socket.IO server |
+
+    <Note>
+      Set `VITE_SOCKET_URL` to the full URL of your deployed Socket.IO backend, for example `https://your-server.up.railway.app`. If you haven't deployed the server yet, you can add this variable after the initial deploy.
+    </Note>
+  </Step>
+
+  <Step title="Deploy">
+    Click **Deploy**. Vercel builds the project and provides a `.vercel.app` URL when complete.
+
+    To update your deployment, push new commits to the linked branch. Vercel rebuilds automatically.
+  </Step>
+</Steps>
+
+## Updating environment variables
+
+If you deploy the backend after the frontend, add or update `VITE_SOCKET_URL` in **Vercel → Project → Settings → Environment Variables**, then trigger a redeploy for the change to take effect.
+
+## How `vercel.json` works
+
+The `vercel.json` in the repository does two things:
+
+1. **Rewrites** — Routes all non-API requests to `index.html`, enabling client-side navigation with React Router.
+2. **Headers** — Sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` on every response, which is required for Stockfish's WASM binary to use `SharedArrayBuffer`.
+
+No changes to `vercel.json` are needed for a standard deployment.

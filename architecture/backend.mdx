@@ -1,0 +1,108 @@
+---
+title: Backend architecture
+description: How the XhessMaster Node.js server manages game rooms, matchmaking, move relay, and timers.
+---
+
+The backend is a single Node.js file — `server/server.js` — that runs Express and Socket.IO. It has no database connection. All game state lives in memory and is lost on restart.
+
+<Warning>
+  Because state is in-memory, restarting the server terminates all active games. Players in ongoing games will be disconnected and the game will not be recoverable.
+</Warning>
+
+## Responsibilities
+
+The backend handles exclusively real-time multiplayer concerns:
+
+- Creating and joining game rooms
+- Matchmaking (pairing players by time control)
+- Relaying and validating moves between players
+- Running per-game countdown timers
+- Detecting timeouts and emitting game-end events
+
+It does **not** handle authentication or game history storage — those are handled by Firebase directly from the client.
+
+## In-memory state
+
+Two `Map` objects hold all runtime state:
+
+| Map | Key | Value |
+|---|---|---|
+| `gameRooms` | `roomId` (string) | Room object (see below) |
+| `waitingPlayers` | `timeControl` (string) | Array of waiting players |
+
+### Room structure
+
+```javascript
+{
+  id: string,
+  timeControl: string,        // e.g. "5+0", "10+5"
+  players: {
+    white: socketId,
+    black: socketId
+  },
+  playerNames: {
+    [socketId]: string        // keyed by socket ID, not color
+  },
+  status: 'waiting' | 'playing' | 'finished',
+  fen: string,                // current board position
+  moves: string[],            // move history
+  currentTurn: 'white' | 'black',
+  timeLeft: {
+    white: number,            // seconds remaining
+    black: number
+  },
+  increment: number           // seconds added per move
+}
+```
+
+## Timer implementation
+
+Each active game runs a `setInterval` that fires every **1000 ms**. On each tick:
+
+1. The active player's `timeLeft` is decremented by 1 second.
+2. A `time_update` event is broadcast to both players with the current `timeLeft` values.
+3. If either player's time reaches zero, the interval is cleared and a `game_end` event is emitted with the losing side.
+
+<Note>
+  Increment is applied server-side when a move is received — the moving player's remaining time is increased by `increment` seconds before the opponent's clock starts.
+</Note>
+
+## Move handling
+
+When a `make_move` event arrives from a client:
+
+```
+Receive make_move { roomId, from, to, promotion }
+  → Look up room in gameRooms
+  → Verify sender is the player whose turn it is
+  → Apply move to the FEN using chess.js (server-side validation)
+  → Update room: fen, moves, currentTurn
+  → Apply increment to the moving player's clock
+  → Emit move_made and game_update to both players in the room
+  → Check for game over (checkmate/stalemate) → emit game_end if needed
+```
+
+## Environment configuration
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3001` | Port the server listens on |
+| `CORS_ORIGIN` | `*` | Allowed origin for Socket.IO CORS policy |
+
+<Tip>
+  Set `CORS_ORIGIN` to your Vercel deployment URL in production to restrict cross-origin connections.
+</Tip>
+
+```bash
+# Example Railway / Render environment
+PORT=3001
+CORS_ORIGIN=https://your-app.vercel.app
+```
+
+## Deployment
+
+The backend is intended for deployment on **Railway** or **Render**. Both platforms support persistent Node.js processes and expose a public URL that the frontend's `socketService.ts` connects to.
+
+The frontend reads the backend URL from an environment variable (set in Vite's `.env` files) to distinguish between development and production endpoints.
+
+See [Socket events](/architecture/socket-events) for the complete list of events the server emits and receives.

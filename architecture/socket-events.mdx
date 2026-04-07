@@ -1,0 +1,292 @@
+---
+title: Socket events
+description: Complete reference for all Socket.IO events exchanged between the XhessMaster client and server.
+---
+
+XhessMaster uses Socket.IO for real-time multiplayer. This page documents every event in both directions. The backend source is `server/server.js`; the frontend wrapper is `src/services/socketService.ts`.
+
+## Client → server events
+
+These events are emitted by the browser and handled by the server.
+
+---
+
+### `create_room`
+
+Create a new private game room. The creating player is assigned white.
+
+<ParamField body="timeControl" type="string" required>
+  Clock format string, e.g. `"5+0"` (5 minutes, no increment) or `"10+5"` (10 minutes, 5-second increment).
+</ParamField>
+
+<ParamField body="playerName" type="string" required>
+  Display name shown to the opponent.
+</ParamField>
+
+**Response:** [`room_created`](#room_created)
+
+---
+
+### `join_room`
+
+Join an existing room by ID. The joining player is assigned black.
+
+<ParamField body="roomId" type="string" required>
+  The ID of the room to join, as shared by the room creator.
+</ParamField>
+
+<ParamField body="playerName" type="string" required>
+  Display name shown to the opponent.
+</ParamField>
+
+**Response:** [`room_joined`](#room_joined)
+
+---
+
+### `find_opponent`
+
+Enter the matchmaking queue. The server pairs players with the same time control.
+
+<ParamField body="timeControl" type="string" required>
+  Clock format string. Must match another waiting player's time control to be paired.
+</ParamField>
+
+<ParamField body="playerName" type="string" required>
+  Display name shown to the opponent once paired.
+</ParamField>
+
+**Responses:** [`waiting_for_opponent`](#waiting_for_opponent) (while queued), then [`game_found`](#game_found) (once paired)
+
+---
+
+### `make_move`
+
+Submit a move during an active game.
+
+<ParamField body="roomId" type="string" required>
+  The ID of the room the move belongs to.
+</ParamField>
+
+<ParamField body="from" type="string" required>
+  Source square in algebraic notation, e.g. `"e2"`.
+</ParamField>
+
+<ParamField body="to" type="string" required>
+  Destination square in algebraic notation, e.g. `"e4"`.
+</ParamField>
+
+<ParamField body="promotion" type="string">
+  Piece to promote to when a pawn reaches the back rank. One of `"q"`, `"r"`, `"b"`, `"n"`. Omit if not a promotion.
+</ParamField>
+
+**Response:** [`move_made`](#move_made) and [`game_update`](#game_update) broadcast to both players.
+
+---
+
+### `disconnect`
+
+Emitted automatically by Socket.IO when a client disconnects (page close, network drop). The server cleans up the player's room and notifies the opponent.
+
+No payload — this event is handled automatically by the Socket.IO protocol.
+
+---
+
+## Server → client events
+
+These events are emitted by the server and received by the browser.
+
+---
+
+### `room_created`
+
+Sent to the player who called `create_room`.
+
+<ResponseField name="room" type="object" required>
+  The full room object. See [room structure](/architecture/backend#room-structure).
+</ResponseField>
+
+<ResponseField name="playerId" type="string" required>
+  The socket ID assigned to this player.
+</ResponseField>
+
+---
+
+### `room_joined`
+
+Sent to the player who called `join_room`.
+
+<ResponseField name="room" type="object" required>
+  The full room object including both players.
+</ResponseField>
+
+<ResponseField name="playerId" type="string" required>
+  The socket ID assigned to this player.
+</ResponseField>
+
+---
+
+### `waiting_for_opponent`
+
+Sent to a player who entered matchmaking but has not yet been paired.
+
+<ResponseField name="room" type="object" required>
+  A partial room object representing the waiting state.
+</ResponseField>
+
+<ResponseField name="playerId" type="string" required>
+  The socket ID assigned to this player.
+</ResponseField>
+
+---
+
+### `game_found`
+
+Sent to both players when matchmaking successfully pairs them.
+
+<ResponseField name="room" type="object" required>
+  The full room object with both players assigned and status set to `playing`.
+</ResponseField>
+
+<ResponseField name="playerId" type="string" required>
+  The receiving player's socket ID (each player receives their own ID).
+</ResponseField>
+
+---
+
+### `game_update`
+
+Broadcast to both players after every move. Contains the full current room state.
+
+<ResponseField name="id" type="string" required>
+  Room ID.
+</ResponseField>
+
+<ResponseField name="timeControl" type="string" required>
+  Clock format string.
+</ResponseField>
+
+<ResponseField name="players" type="object" required>
+  Socket IDs for white and black: `{ white: string, black: string }`.
+</ResponseField>
+
+<ResponseField name="playerNames" type="object" required>
+  Display names: `{ white: string, black: string }`.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current room status: `'waiting'`, `'playing'`, or `'finished'`.
+</ResponseField>
+
+<ResponseField name="fen" type="string" required>
+  FEN string of the current board position.
+</ResponseField>
+
+<ResponseField name="moves" type="string[]" required>
+  Complete move history in algebraic notation.
+</ResponseField>
+
+<ResponseField name="currentTurn" type="string" required>
+  Which side moves next: `'white'` or `'black'`.
+</ResponseField>
+
+<ResponseField name="timeLeft" type="object" required>
+  Remaining clock time in seconds: `{ white: number, black: number }`.
+</ResponseField>
+
+---
+
+### `move_made`
+
+Broadcast to both players immediately after a valid move is applied.
+
+<ResponseField name="from" type="string" required>
+  Source square, e.g. `"e2"`.
+</ResponseField>
+
+<ResponseField name="to" type="string" required>
+  Destination square, e.g. `"e4"`.
+</ResponseField>
+
+<ResponseField name="promotion" type="string">
+  Promotion piece if applicable, e.g. `"q"`. Omitted for non-promotion moves.
+</ResponseField>
+
+<ResponseField name="fen" type="string" required>
+  Updated FEN after the move.
+</ResponseField>
+
+---
+
+### `game_end`
+
+Sent to both players when the game concludes (checkmate, stalemate, timeout, or disconnect).
+
+<ResponseField name="winner" type="string | null" required>
+  `'white'`, `'black'`, or `null` for a draw.
+</ResponseField>
+
+<ResponseField name="reason" type="string" required>
+  Human-readable reason string. Possible values: `"Checkmate"`, `"Stalemate"`, `"Threefold repetition"`, `"Insufficient material"`, `"Draw"`, `"Time out"`, `"Opponent disconnected"`.
+</ResponseField>
+
+---
+
+### `time_update`
+
+Broadcast to both players every second while the game is active.
+
+<ResponseField name="timeLeft" type="object" required>
+  Current remaining time in seconds: `{ white: number, black: number }`.
+</ResponseField>
+
+---
+
+### `error`
+
+Sent to the originating client when a request cannot be fulfilled.
+
+<ResponseField name="message" type="string" required>
+  Description of the error, e.g. `"Room not found"` or `"Not your turn"`.
+</ResponseField>
+
+---
+
+## Event flow examples
+
+<Tabs>
+  <Tab title="Matchmaking">
+    ```
+    Client A                    Server                     Client B
+       │                           │                           │
+       │── find_opponent ─────────>│                           │
+       │<─ waiting_for_opponent ───│                           │
+       │                           │<────────── find_opponent ─│
+       │<─ game_found ─────────────│──────────── game_found ──>│
+       │                           │                           │
+       │── make_move ─────────────>│                           │
+       │<─ move_made ──────────────│──────────── move_made ───>│
+       │<─ game_update ────────────│─────────── game_update ──>│
+    ```
+  </Tab>
+  <Tab title="Private room">
+    ```
+    Client A (creator)          Server                  Client B (joiner)
+       │                           │                           │
+       │── create_room ───────────>│                           │
+       │<─ room_created ───────────│                           │
+       │                           │<──────────── join_room ───│
+       │                           │──────────── room_joined ─>│
+       │                           │  (game begins for both)   │
+    ```
+  </Tab>
+  <Tab title="Timeout">
+    ```
+    Client A                    Server                     Client B
+       │                           │                           │
+       │   [clock reaches zero]    │                           │
+       │<─ game_end ───────────────│──────────── game_end ────>│
+       │   winner: 'black'         │          winner: 'black'  │
+       │   reason: 'timeout'       │          reason: 'timeout'│
+    ```
+  </Tab>
+</Tabs>

@@ -1,0 +1,86 @@
+---
+title: "Play vs bot"
+description: "Practice chess against XhessMaster's Stockfish-powered engine at four difficulty levels, from 400 ELO Beginner to 2000+ ELO Master."
+---
+
+XhessMaster includes a built-in chess engine powered by **Stockfish**, one of the strongest open-source chess engines in the world. You can play against it at four difficulty levels that span a wide skill range, making it suitable whether you are just learning the game or looking for a serious challenge.
+
+<Tip>
+  Start at Beginner and work your way up. Each level plays noticeably differently, so you will know when you are ready to move on.
+</Tip>
+
+---
+
+## Difficulty levels
+
+The four levels differ in search depth and how often the engine plays a random move instead of the best one. Higher levels calculate more moves ahead and deviate from optimal play less often.
+
+<CardGroup cols={2}>
+  <Card title="Beginner" icon="seedling">
+    **400 ELO**
+    Search depth: 1 ply. Plays a random move 40% of the time.
+    Good for absolute beginners learning how pieces move.
+  </Card>
+  <Card title="Intermediate" icon="chart-line">
+    **1000 ELO**
+    Search depth: 5 plies. Plays a random move 20% of the time.
+    Suitable for casual players who know the basics.
+  </Card>
+  <Card title="Advanced" icon="brain">
+    **1500 ELO**
+    Search depth: 10 plies. Plays a random move 10% of the time.
+    A solid challenge for club-level players.
+  </Card>
+  <Card title="Master" icon="trophy">
+    **2000+ ELO**
+    Search depth: 15 plies. Never plays a random move.
+    Full Stockfish strength — plays the engine's best move every time.
+  </Card>
+</CardGroup>
+
+---
+
+## Setting up a game
+
+Before the board appears you will see a setup screen where you choose your color and difficulty.
+
+<Steps>
+  <Step title="Choose your color">
+    Click **White** to move first, or **Black** to let the engine open. If you choose Black, the engine makes its first move immediately after the game starts.
+  </Step>
+  <Step title="Choose difficulty">
+    Select a difficulty level from the dropdown. The current level is shown using its full name, for example `Beginner (400 ELO)`.
+  </Step>
+  <Step title="Start the game">
+    Click **Start Game**. The board appears and play begins.
+  </Step>
+</Steps>
+
+---
+
+## Playing the game
+
+Once the game starts, you and the engine take turns making moves. The engine thinks for a short time before responding.
+
+- **Engine response time** — the engine waits 300 ms before playing its move, giving a natural feeling without a long pause.
+- **Your turn** — drag a piece to its destination square, or click the piece and then click the target square. Legal move dots appear when you select a piece.
+- **Undo** — click **Undo** in the toolbar to take back your last move. Because the engine always responds to your move, undo removes two plies: your move and the engine's reply.
+
+<Note>
+  Undo is only available in Bot mode (and Analyze mode). It is not available in Local Play or Online games.
+</Note>
+
+---
+
+## After the game
+
+When the game ends, the result overlay appears with the outcome (checkmate, stalemate, or draw) and two options.
+
+- **Rematch** — resets the board and starts a new game with the same settings.
+- **Back to Menu** — returns you to the play mode selection screen.
+
+If you are logged in, the completed game is automatically saved to your game history the moment it ends. You can review it later using the **Analyze** tool, which runs the full Stockfish engine on every move and shows centipawn loss, move quality badges, and the best move at each point in the game.
+
+<Info>
+  Games are only saved when they end (checkmate, stalemate, or draw). If you click **Back to Menu** before the game is over, the game is not saved.
+</Info>

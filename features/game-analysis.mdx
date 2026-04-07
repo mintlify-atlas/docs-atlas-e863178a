@@ -1,0 +1,142 @@
+---
+title: "Game Analysis"
+description: "Review your games with Stockfish-powered evaluation, move quality classification, and variation support to understand exactly where games were won or lost."
+---
+
+XhessMaster includes a full analysis board powered by the Stockfish chess engine. You can use it to explore positions freely or to review a completed game move by move, with per-move quality labels to pinpoint errors.
+
+<Tip>
+  After a tough loss, open the game from your History and navigate to the move where the evaluation first swung against you — that is usually where the critical mistake happened.
+</Tip>
+
+---
+
+## Accessing analysis
+
+To analyze a game, open the **History** tab in the sidebar and click any saved game. The game loads in **Game Review** mode with all moves pre-loaded. Stockfish analyzes every position in the background as you navigate through the game.
+
+<Note>
+  The analysis board is only accessible from your game history. You must be signed in and have at least one completed game saved to use it. See [Game History](/features/game-history) to learn how games are saved.
+</Note>
+
+You can also make your own moves from any position in a loaded game — the board enters **Variation** mode and continues to show live Stockfish evaluation.
+
+---
+
+## The evaluation bar
+
+A vertical bar on the left side of the board shows who is winning at a glance.
+
+- **White section (top or bottom)** expands as White's advantage grows
+- **Black section** expands as Black's advantage grows
+- The bar adjusts smoothly as moves are played or navigated
+
+The numeric score displayed at the bottom of the bar follows the same conventions as the analysis panel (see below).
+
+When the board orientation is flipped, the bar flips with it so the bottom always matches the side at the bottom of the board.
+
+---
+
+## The analysis panel
+
+A panel to the right of the board (or below on mobile) shows the live engine output for the current position.
+
+### Evaluation score
+
+The large number at the top of the panel is the position's evaluation in pawn units:
+
+| Display | Meaning |
+|---------|---------|
+| `+1.4` | White is ahead by 1.4 pawns |
+| `-2.0` | Black is better by 2.0 pawns |
+| `0.0` | The position is equal |
+| `M3` | The side to move has a forced mate in 3 moves |
+| `M-3` | The opponent has a forced mate in 3 moves |
+
+A short text label below the score summarizes the advantage:
+
+- **Position is equal** — within ±0.5
+- **White / Black is slightly better** — ±0.5 to ±1.0
+- **White / Black is better** — ±1.0 to ±3.0
+- **White / Black is winning** — beyond ±3.0
+
+### Best move
+
+When the engine has finished analyzing, the **Best** label shows the engine's top recommended move in algebraic notation (e.g., `Nf6`). Playing this move will keep the evaluation as close to optimal as possible.
+
+### Analysis depth
+
+Stockfish analyzes each position to a depth of **12 half-moves** by default. The engine evaluates the top 3 candidate moves (MultiPV 3) at each position to support move quality classification.
+
+---
+
+## Move quality classification
+
+When you review a saved game (or play moves in analysis mode), each move receives a quality label once Stockfish has analyzed both the position before and after the move. Labels appear as small badges on the board square where the piece landed.
+
+<AccordionGroup>
+  <Accordion title="Good moves">
+    | Label | Icon | Color | When applied |
+    |-------|------|-------|-------------|
+    | **Best** | `✓` | Green | The engine's top move (centipawn loss ≤ 10) |
+    | **Excellent** | `!` | Blue | Very strong move (centipawn loss ≤ 20) |
+    | **Good** | `○` | Purple | Solid move (centipawn loss ≤ 50) |
+    | **Brilliant** | `‼` | Cyan | A material sacrifice that still wins (centipawn loss ≤ 30 with sacrifice) |
+    | **Book** | `📖` | Green | A move that follows established opening theory |
+  </Accordion>
+  <Accordion title="Errors">
+    | Label | Icon | Color | When applied |
+    |-------|------|-------|-------------|
+    | **Inaccuracy** | `⁈` | Orange | Small error (centipawn loss 51–99) |
+    | **Mistake** | `?` | Amber | Significant error (centipawn loss 100–299) |
+    | **Blunder** | `⁇` | Red | Serious error (centipawn loss ≥ 300) |
+  </Accordion>
+</AccordionGroup>
+
+<Info>
+  Book moves are detected during the first 15 moves of the game. A move is classified as Book if the move sequence up to that point matches a known opening line or common continuation in the opening library.
+</Info>
+
+Centipawn loss measures how much worse your move was compared to the engine's best option. One centipawn equals one-hundredth of a pawn; a loss of 100 centipawns means your move cost roughly one pawn of advantage.
+
+---
+
+## Navigating a game review
+
+When you open a saved game, the board starts at the initial position with all moves listed in the sidebar.
+
+<Steps>
+  <Step title="Click a move in the move list">
+    Click any move in the sidebar to jump directly to that position on the board. The evaluation, best move, and quality badge all update to reflect that moment in the game.
+  </Step>
+  <Step title="Review the quality badge">
+    A badge appears on the destination square of the selected move showing its quality classification (Blunder, Best, Book, etc.).
+  </Step>
+  <Step title="Check the analysis panel">
+    The evaluation score and best-move suggestion reflect the position after the selected move, giving you the engine's verdict on that specific moment.
+  </Step>
+  <Step title="Try alternative moves">
+    You can make your own moves from any position in the game. When you deviate from the original game, the toolbar shows a **Variation** label. Use the **Undo** button to step back to the original line.
+  </Step>
+</Steps>
+
+---
+
+## Toolbar controls in analysis
+
+| Button | Description |
+|--------|-------------|
+| **Undo** | Takes back the last move. Available in game review and variation mode. |
+| **Flip** | Rotates the board 180° so either side is at the bottom. The evaluation bar flips accordingly. |
+| **New Game** | Resets the board to the starting position. |
+
+---
+
+## Variation mode
+
+You can diverge from the original game at any point by playing a different move. When you do:
+
+- The toolbar label changes from **Game Review** to **Game Review • Variation**
+- The analysis panel continues to show live Stockfish evaluation for the new position
+- Move quality badges are calculated for any moves you play in the variation
+- Use **Undo** to retrace your steps back to the original game moves

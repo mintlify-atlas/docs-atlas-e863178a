@@ -1,0 +1,113 @@
+---
+title: Frontend architecture
+description: Directory layout, key components, state management, routing, chess engine integration, and real-time communication in the XhessMaster frontend.
+---
+
+The frontend is a React 19 single-page application built with Vite and TypeScript. All chess logic, engine evaluation, and Socket.IO communication run in the browser.
+
+## Directory structure
+
+<Tree>
+  <Tree.Folder name="src" defaultOpen>
+    <Tree.Folder name="components" defaultOpen>
+      <Tree.File name="ChessGame.tsx" />
+      <Tree.File name="OnlineGame.tsx" />
+      <Tree.File name="OnlinePlay.tsx" />
+      <Tree.File name="PuzzleMode.tsx" />
+      <Tree.File name="Learn.tsx" />
+      <Tree.File name="LearnOpenings.tsx" />
+      <Tree.File name="GameHistory.tsx" />
+      <Tree.File name="Auth.tsx" />
+      <Tree.File name="Login.tsx" />
+      <Tree.File name="Register.tsx" />
+      <Tree.File name="UserProfile.tsx" />
+      <Tree.File name="EvaluationBar.tsx" />
+    </Tree.Folder>
+    <Tree.Folder name="contexts">
+      <Tree.File name="AuthContext.tsx" />
+    </Tree.Folder>
+    <Tree.Folder name="services">
+      <Tree.File name="socketService.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="hooks">
+      <Tree.File name="useStockfish.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="data" />
+    <Tree.Folder name="utils" />
+    <Tree.Folder name="config" />
+  </Tree.Folder>
+</Tree>
+
+## Routing
+
+React Router handles client-side navigation with two top-level routes:
+
+| Path | Component | Description |
+|---|---|---|
+| `/` | `ChessApp` | Main application shell with board, tabs, and sidebar |
+| `/auth` | `Auth` | Authentication page (login and registration) |
+
+## Key components
+
+<AccordionGroup>
+  <Accordion title="ChessGame">
+    The core local and bot game board. Integrates chess.js for move validation and the Stockfish engine for bot play and position evaluation. Renders the board via react-chessboard.
+  </Accordion>
+  <Accordion title="OnlineGame / OnlinePlay">
+    Handles real-time multiplayer. `OnlinePlay` manages matchmaking and room creation. `OnlineGame` renders the board during a live game and communicates through `socketService`.
+  </Accordion>
+  <Accordion title="PuzzleMode">
+    Presents tactical puzzles. Validates user moves against the expected solution sequence.
+  </Accordion>
+  <Accordion title="Learn / LearnOpenings">
+    Educational modules. `LearnOpenings` walks through named opening lines using move sequences stored in `data/`.
+  </Accordion>
+  <Accordion title="GameHistory">
+    Fetches completed games from Firestore and lists them. Selecting a game loads it into the analysis board.
+  </Accordion>
+  <Accordion title="Auth / Login / Register">
+    Authentication flow components. `Auth` is the page wrapper. `Login` handles email/password and Google sign-in. `Register` collects display name, email, and password.
+  </Accordion>
+  <Accordion title="UserProfile">
+    Displays the signed-in user's display name in the sidebar. Shows a guest state when no user is authenticated.
+  </Accordion>
+  <Accordion title="EvaluationBar">
+    Visual engine evaluation bar rendered alongside the board. Reads centipawn/mate scores from the Stockfish hook and displays the advantage graphically.
+  </Accordion>
+</AccordionGroup>
+
+## State management
+
+XhessMaster uses React's built-in primitives — no external state library.
+
+| Mechanism | Used for |
+|---|---|
+| `useState` | Local component state (board position, UI toggles, form fields) |
+| `useContext` via `AuthContext` | Global user authentication state, available to any component |
+
+`AuthContext` wraps the app and exposes the current Firebase user. Components that need to gate features on sign-in status read from this context.
+
+## Chess logic
+
+Move validation, FEN generation, PGN export, and game-state detection (check, checkmate, draw) are all handled by **chess.js**. The board is rendered by **react-chessboard**, which accepts a FEN string as its primary prop and fires callbacks on user move attempts.
+
+```
+User drags piece
+  → react-chessboard fires onDrop callback
+  → chess.js validates the move
+  → on success: update FEN state → re-render board
+```
+
+## Stockfish engine
+
+The Stockfish WASM binary runs inside a **web worker** to avoid blocking the main thread. The `useStockfish` hook manages the worker lifecycle and provides a simple interface for requesting position evaluations and best moves.
+
+<Note>
+  Running Stockfish in a web worker requires the page to be served with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` headers. Vite's dev server sets these automatically; verify your production host does the same.
+</Note>
+
+## Real-time communication
+
+`socketService.ts` is a singleton wrapper around the Socket.IO client. It abstracts connection management and provides typed emit/on helpers used by `OnlineGame` and `OnlinePlay`.
+
+See [Socket events](/architecture/socket-events) for the full event reference.

@@ -1,0 +1,139 @@
+---
+title: "Online multiplayer"
+description: "Play chess against opponents worldwide with matchmaking, or create a private room and share a code with a friend."
+---
+
+Online multiplayer connects you with other players in real time using WebSockets. There are two ways to start an online game: **matchmaking** (random opponent) and **private rooms** (play with a friend).
+
+<Note>
+  You must be logged in to play online. If you are not signed in, you will be redirected to the login screen first.
+</Note>
+
+---
+
+## Choosing a time control
+
+Before entering a game, select a time control from the Play Online screen. Each format controls how many minutes each player has and whether seconds are added after each move (increment).
+
+<CardGroup cols={2}>
+  <Card title="3 + 0" icon="bolt">
+    **Blitz · Fast-paced**
+    3 minutes per player, no increment.
+  </Card>
+  <Card title="10 + 0" icon="clock">
+    **Rapid · Balanced**
+    10 minutes per player, no increment.
+  </Card>
+  <Card title="15 + 10" icon="clock">
+    **Rapid · Extra time**
+    15 minutes per player, +10 seconds per move.
+  </Card>
+  <Card title="5 + 3" icon="bolt">
+    **Blitz · With increment**
+    5 minutes per player, +3 seconds per move.
+  </Card>
+  <Card title="1 + 0" icon="zap">
+    **Bullet · Lightning fast**
+    1 minute per player, no increment.
+  </Card>
+  <Card title="Challenge Friends" icon="user-plus">
+    **Private · Play with friends**
+    Custom time control. Creates a private room with a shareable code.
+  </Card>
+</CardGroup>
+
+You can also set a custom time control by clicking the **Custom Time Control** button below the grid. Enter any combination of minutes (1–180) and increment seconds (0–60), then click **Start Custom Game**.
+
+---
+
+## Matchmaking
+
+Matchmaking automatically pairs you with another player who selected the same time control.
+
+<Steps>
+  <Step title="Select a time control">
+    On the Play Online screen, click any time control tile (except Challenge Friends).
+  </Step>
+  <Step title="Wait for a match">
+    XhessMaster searches for an opponent using the same time control. A spinner and "Finding opponent…" message appear while you wait.
+  </Step>
+  <Step title="Game starts automatically">
+    When a match is found, colors are assigned and the game begins immediately. Your clock starts as soon as it is your turn.
+  </Step>
+</Steps>
+
+<Tip>
+  Bullet (1+0) and popular Blitz formats (3+0, 10+0, 15+10) tend to have the fastest matchmaking because more players choose them.
+</Tip>
+
+---
+
+## Private rooms
+
+Private rooms let you play with a specific friend. One person creates the room and shares a code; the other enters that code to join.
+
+### Creating a room
+
+<Steps>
+  <Step title="Open Challenge Friends">
+    On the Play Online screen, click the **Challenge Friends** tile.
+  </Step>
+  <Step title="Create a challenge">
+    Click **Create Challenge**. A private room is created with a 10-minute time control.
+  </Step>
+  <Step title="Share the room code">
+    A short room code is displayed on screen along with a **Copy** button. Send the code to your friend via any platform.
+  </Step>
+  <Step title="Wait for your friend">
+    The screen shows "Waiting for opponent…" until your friend joins using the code.
+  </Step>
+</Steps>
+
+### Joining a room
+
+<Steps>
+  <Step title="Open Challenge Friends">
+    On the Play Online screen, click the **Challenge Friends** tile.
+  </Step>
+  <Step title="Join a challenge">
+    Click **Join Challenge**.
+  </Step>
+  <Step title="Enter the room code">
+    Type the code your friend shared and press **Join Game** (or hit Enter).
+  </Step>
+  <Step title="Game starts">
+    Once both players are in the room, the game begins automatically and the clocks start.
+  </Step>
+</Steps>
+
+---
+
+## Real-time features
+
+Online games use a persistent WebSocket connection for all game data.
+
+- **Instant move updates** — your opponent's move appears on your board as soon as it is made, with no polling delay.
+- **Live countdown timers** — clocks count down in real time and are kept in sync by the server, which broadcasts a `time_update` event every second.
+- **Captured pieces sync** — both players see the same captured piece displays and material advantage indicators throughout the game.
+- **Pawn promotion dialog** — when a pawn reaches the back rank, a promotion picker appears for you to choose the piece (queen, rook, bishop, or knight).
+
+---
+
+## How games end
+
+A game can end for any of the following reasons:
+
+| Reason | Description |
+|--------|-------------|
+| Checkmate | A king is attacked with no legal escape |
+| Stalemate | The side to move has no legal moves but is not in check |
+| Threefold repetition | The same position has occurred three times |
+| Insufficient material | Neither side has enough pieces to deliver checkmate |
+| Timeout | A player's clock reaches 0:00 |
+| Disconnect | A player loses their connection — their opponent wins immediately |
+
+When the game ends, a result overlay appears showing whether you won, lost, or drew, along with the reason. Click **Back to Menu** to return to the Play Online screen.
+
+<Warning>
+  If you close the browser tab or lose internet connectivity during an active game, the server will detect the disconnect and award the win to your opponent. There is no reconnection grace period.
+</Warning>

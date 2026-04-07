@@ -1,0 +1,81 @@
+---
+title: Game history
+description: How XhessMaster records completed games and lets you review them on the analysis board.
+---
+
+XhessMaster automatically saves every completed game when you are signed in. Games are stored in Firestore and accessible from the **History** tab at any time.
+
+<Info>
+  Game history is only available to signed-in users. Guest sessions are not recorded. See [Authentication](/features/authentication) for how to create an account.
+</Info>
+
+## How games are saved
+
+<Steps>
+  <Step title="Complete a game">
+    A game is saved when it reaches a definitive conclusion — checkmate, stalemate, draw, or timeout. Abandoned or in-progress games are not recorded.
+  </Step>
+  <Step title="Record is written to Firestore">
+    On completion, the full game record is written to the `games` collection in Firestore under your user ID. This includes the move list, final position, result, and metadata.
+  </Step>
+  <Step title="Game appears in the History tab">
+    Open the **History** tab to see the new entry at the top of your list.
+  </Step>
+</Steps>
+
+<Warning>
+  Games are only saved upon completion. If you close the browser or navigate away before a game ends, it will not appear in your history.
+</Warning>
+
+## Saved game data
+
+Each saved game contains the following fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique identifier for the saved game record |
+| `userId` | `string` | Firebase UID of the owning user |
+| `gameMode` | `'online' \| 'vsBot' \| 'local'` | How the game was played |
+| `playerColor` | `string` | The color you played as |
+| `botDifficulty` | `string` | Difficulty level (bot games only) |
+| `moves` | `string[]` | Ordered list of moves in algebraic notation |
+| `result` | `'white' \| 'black' \| 'draw' \| 'ongoing'` | Outcome of the game |
+| `createdAt` | `number` | Unix timestamp of when the game was saved |
+| `pgn` | `string` | Full game in Portable Game Notation |
+| `finalFen` | `string` | FEN string of the final board position |
+
+## Reviewing a game
+
+<Steps>
+  <Step title="Open the History tab">
+    Click the **History** tab in the main navigation to see your list of past games.
+  </Step>
+  <Step title="Select a game">
+    Click any entry in the list to load it.
+  </Step>
+  <Step title="Analyse on the board">
+    The game opens in the **Analysis** board. You can step through moves, review the final position, and use the engine to evaluate positions.
+  </Step>
+</Steps>
+
+<Tip>
+  The `pgn` field stored with each game means you can also export and import games into any standard chess tool that supports PGN format.
+</Tip>
+
+## Deleting a game
+
+Individual games can be deleted from the History view. Deletion is permanent — the record is removed from Firestore and cannot be recovered.
+
+## Supported game modes
+
+<Columns cols={3}>
+  <Card title="Online" icon="globe">
+    Games played against other players through the matchmaking system.
+  </Card>
+  <Card title="vs Bot" icon="cpu">
+    Games played against the Stockfish engine at any difficulty.
+  </Card>
+  <Card title="Local" icon="users">
+    Two-player games on the same device.
+  </Card>
+</Columns>

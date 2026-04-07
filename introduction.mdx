@@ -1,0 +1,61 @@
+---
+title: "Introduction"
+description: "XhessMaster is a full-stack chess web application with real-time multiplayer, AI opponents, puzzles, and game analysis."
+---
+
+XhessMaster is a modern, full-stack chess application built with React 19 and TypeScript on the frontend and a Socket.IO-powered Node.js server on the backend. It lets you play chess locally, challenge an AI engine, match up with strangers or friends online, train with puzzles, study openings, and review your games with Stockfish-powered analysis — all in one place.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Play modes" icon="chess" href="/features/play-modes">
+    Local two-player, AI, online matchmaking, and private room games.
+  </Card>
+  <Card title="Online multiplayer" icon="users" href="/features/online-multiplayer">
+    Real-time move updates, live timers, and disconnect handling via Socket.IO.
+  </Card>
+  <Card title="Bot play" icon="robot" href="/features/bot-play">
+    Play against Stockfish at adjustable difficulty levels.
+  </Card>
+  <Card title="Puzzles" icon="puzzle-piece" href="/features/puzzles">
+    Sharpen your tactics with a curated puzzle library.
+  </Card>
+  <Card title="Opening trainer" icon="book-open" href="/features/openings">
+    Learn and drill popular chess openings.
+  </Card>
+  <Card title="Game analysis" icon="chart-line" href="/features/game-analysis">
+    Review any game with real-time Stockfish position evaluation.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/features/authentication">
+    Secure accounts with email/password and Google sign-in via Firebase.
+  </Card>
+  <Card title="Game history" icon="clock-rotate-left" href="/features/game-history">
+    Browse and replay all your past games.
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend framework | React 19, TypeScript |
+| Build tool | Vite |
+| Real-time communication | Socket.IO (client + server) |
+| Chess logic | chess.js |
+| Chess UI | react-chessboard |
+| Chess engine | Stockfish.js (WASM) |
+| Auth and database | Firebase (Auth + Firestore) |
+| Backend runtime | Node.js, Express |
+| Frontend deployment | Vercel |
+| Backend deployment | Railway or Render |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get a local development environment running in minutes.
+  </Card>
+  <Card title="Installation" icon="download" href="/setup/installation">
+    Detailed installation steps for Node.js, npm, and the server.
+  </Card>
+</CardGroup>

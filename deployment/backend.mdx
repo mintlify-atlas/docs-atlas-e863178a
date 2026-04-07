@@ -1,0 +1,94 @@
+---
+title: "Deploy the Socket.IO server"
+description: "Deploy the XhessMaster Socket.IO backend to Railway or Render."
+---
+
+The XhessMaster backend is a Node.js/Express server in the `server/` directory. It manages real-time game state over WebSocket connections using Socket.IO. Deploy it to any platform that supports persistent Node.js processes.
+
+## Prerequisites
+
+- The XhessMaster repository pushed to GitHub
+- The Socket.IO server's start command is `npm start` (runs `node server.js`)
+
+<Tabs>
+  <Tab title="Railway (recommended)">
+    Railway auto-detects Node.js, handles builds, and provides a public URL with zero additional configuration.
+
+    <Steps>
+      <Step title="Create a new project">
+        Go to [railway.app](https://railway.app) and click **New Project → Deploy from GitHub repo**.
+      </Step>
+
+      <Step title="Select the repository and set the root directory">
+        1. Select your XhessMaster repository.
+        2. In the service settings, set **Root Directory** to `server`.
+
+        Railway will install dependencies with `npm install` and start the server with `npm start` automatically.
+      </Step>
+
+      <Step title="Add environment variables">
+        In the service's **Variables** tab, add:
+
+        | Variable | Value |
+        |---|---|
+        | `CORS_ORIGIN` | Your Vercel frontend URL (e.g. `https://your-app.vercel.app`), or `*` to allow all origins |
+
+        `PORT` is set automatically by Railway.
+      </Step>
+
+      <Step title="Copy the deployed URL">
+        Railway generates a public URL for your service (e.g. `https://your-server.up.railway.app`). Copy it — you'll use it as `VITE_SOCKET_URL` in Vercel.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Render">
+    Render is a free-tier alternative with a straightforward web service setup.
+
+    <Steps>
+      <Step title="Create a new web service">
+        Go to [render.com](https://render.com), click **New → Web Service**, and connect your GitHub repository.
+      </Step>
+
+      <Step title="Configure the service">
+        Set the following fields:
+
+        | Field | Value |
+        |---|---|
+        | **Root directory** | `server` |
+        | **Build command** | `npm install` |
+        | **Start command** | `npm start` |
+      </Step>
+
+      <Step title="Add environment variables">
+        Under **Environment**, add:
+
+        | Variable | Value |
+        |---|---|
+        | `CORS_ORIGIN` | Your Vercel frontend URL (e.g. `https://your-app.vercel.app`), or `*` to allow all origins |
+
+        Render sets `PORT` automatically.
+      </Step>
+
+      <Step title="Deploy and copy the URL">
+        Click **Create Web Service**. Once the deploy finishes, copy the `.onrender.com` URL — you'll use it as `VITE_SOCKET_URL` in Vercel.
+      </Step>
+    </Steps>
+
+    <Warning>
+      On Render's free tier, web services spin down after 15 minutes of inactivity. The first connection after a sleep period may take 30–60 seconds while the service restarts. Use a paid plan or Railway to avoid cold starts in production.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## After deploying
+
+Once the backend is live, update your frontend with its URL:
+
+1. Go to **Vercel → Project → Settings → Environment Variables**.
+2. Set `VITE_SOCKET_URL` to the full backend URL (e.g. `https://your-server.up.railway.app`).
+3. Trigger a redeploy from the Vercel dashboard so the new variable takes effect.
+
+<Tip>
+  Set `CORS_ORIGIN` to your exact Vercel URL (not `*`) in production. This prevents other websites from connecting to your Socket.IO server.
+</Tip>

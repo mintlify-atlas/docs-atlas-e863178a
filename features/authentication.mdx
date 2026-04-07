@@ -1,0 +1,77 @@
+---
+title: Authentication
+description: How users sign up, sign in, and manage their accounts in XhessMaster.
+---
+
+XhessMaster supports two sign-in methods: email/password and Google. An account is not required to use the app — guest access is available for most features.
+
+## What requires an account
+
+<Columns cols={2}>
+  <Card title="Requires login" icon="lock">
+    - Online multiplayer
+    - Game history saving
+  </Card>
+  <Card title="Available as guest" icon="user">
+    - Local two-player
+    - Play vs bot
+    - Puzzles
+    - Opening explorer
+  </Card>
+</Columns>
+
+<Info>
+  Guest users can play freely without creating an account. Signing in unlocks game history and the ability to play against other players online.
+</Info>
+
+## Registration
+
+To create an account, navigate to the **Register** page and fill in the following fields.
+
+<Steps>
+  <Step title="Enter your display name">
+    Choose a username that will be shown to other players and in your game history.
+  </Step>
+  <Step title="Enter your email address">
+    Use a valid email address. This is used to sign in and for account recovery.
+  </Step>
+  <Step title="Set a password">
+    Choose a secure password. Passwords are handled by Firebase Authentication.
+  </Step>
+  <Step title="Submit the form">
+    Your account is created immediately and you are signed in.
+  </Step>
+</Steps>
+
+## Signing in
+
+<Tabs>
+  <Tab title="Email & password">
+    Navigate to the **Login** page and enter the email and password you registered with.
+
+    If your credentials are correct, you are signed in and redirected to the main app.
+  </Tab>
+  <Tab title="Google">
+    On the **Login** page, click the **Sign in with Google** button.
+
+    A Google OAuth popup opens. Select or confirm your Google account — no password entry is required.
+
+    <Tip>
+      Google sign-in creates an account automatically on first use. The display name from your Google profile is used as your username.
+    </Tip>
+  </Tab>
+</Tabs>
+
+## User profile
+
+Once signed in, your username is displayed in the sidebar. You can see your account at a glance without navigating away from the board.
+
+
+
+## Signing out
+
+Use the sign-out control in the sidebar to end your session. After signing out, you revert to guest access and any new games will not be saved.
+
+## Security
+
+Authentication is handled entirely by **Firebase Authentication**. XhessMaster does not store passwords. Firebase issues a session token that is used to identify the user on authenticated requests such as reading and writing game history in Firestore.

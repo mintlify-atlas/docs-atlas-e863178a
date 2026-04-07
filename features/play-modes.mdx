@@ -1,0 +1,85 @@
+---
+title: "Play modes"
+description: "An overview of the four ways to play chess in XhessMaster: Local Play, Play vs Bot, Play Online, and Puzzles."
+---
+
+XhessMaster offers four distinct play modes, each designed for a different experience. From the home screen, select a tile to launch the mode you want.
+
+<CardGroup cols={2}>
+  <Card title="Local Play" icon="users" href="/features/play-modes#local-play">
+    Pass and play on one device. No account required.
+  </Card>
+  <Card title="Play vs Bot" icon="robot" href="/features/bot-play">
+    Train against the Stockfish engine at four difficulty levels.
+  </Card>
+  <Card title="Play Online" icon="globe" href="/features/online-multiplayer">
+    Challenge players worldwide or invite a friend to a private room.
+  </Card>
+  <Card title="Puzzles" icon="puzzle-piece" href="/features/puzzles">
+    Sharpen your tactics with curated chess puzzles.
+  </Card>
+</CardGroup>
+
+---
+
+## Local Play
+
+Local Play is the simplest way to get a game going. Two players share a single device and take turns making moves — no account, no internet connection, and no setup required.
+
+<Steps>
+  <Step title="Open the Play screen">
+    Select **Play** in the sidebar, then click the **Local Play** tile.
+  </Step>
+  <Step title="White moves first">
+    The board starts with White at the bottom. White makes the first move.
+  </Step>
+  <Step title="Pass the device">
+    After each move, pass the device to the other player so they can make their move.
+  </Step>
+  <Step title="Game ends automatically">
+    The game detects checkmate and draws and shows the result on screen. Click **Rematch** to play again.
+  </Step>
+</Steps>
+
+---
+
+## Board features
+
+All play modes share a consistent board interface with a toolbar at the top and player strips above and below the board.
+
+### Toolbar controls
+
+| Button | Available in | Description |
+|--------|--------------|-------------|
+| **Flip** | All modes | Rotates the board 180°, putting Black at the bottom |
+| **New Game** | All modes | Resets the board and starts a fresh game |
+| **Undo** | Analyze, vs Bot | Takes back the last move (two plies in Bot mode) |
+| **Sound** | All modes | Toggles move, capture, check, and checkmate sounds |
+
+### Board indicators
+
+- **Legal move hints** — When you click a piece, small dots appear on every square that piece can legally move to.
+- **Last move highlight** — The from-square and to-square of the most recent move are highlighted with a subtle white overlay.
+- **Check highlight** — When a king is in check, its square turns red.
+
+### Player strips
+
+Each player's strip sits directly above and below the board. It shows:
+
+- A color swatch (white circle / black circle) indicating their side
+- The player's name or bot difficulty label
+- **Captured pieces** displayed as piece symbols, ordered by value (queen → rook → bishop → knight → pawn)
+- **Material advantage** — a `+N` badge shown next to captured pieces when one side is ahead on material
+- A small dot that pulses to indicate whose turn it is
+
+---
+
+## Game mode types
+
+The `GameMode` type used throughout the application is one of:
+
+```
+'local' | 'vsBot' | 'online' | 'analyze'
+```
+
+The `analyze` mode is used when reviewing a saved game from your game history and is not directly selectable from the play screen.
